@@ -351,33 +351,116 @@ Top-p 0.90 হলে প্রথম দুটি candidate pool-এ থাক�
 
 Temperature এবং top-p উভয়ই sampling behavior নিয়ন্ত্রণ করে। Two parameters একসঙ্গে পরিবর্তন না করে, একটি parameter ধরে অন্যটি test করা debugging ও evaluation সহজ করে।
 
-## 1.13 LLM Request-এর Lifecycle
+## 1.13 Complete LLM Response Generation Lifecycle
 
-একটি typical LLM request-এর lifecycle:
+### Chapter 01 — Lesson 03
+
+এখন পর্যন্ত আমরা শিখেছি Model Parameters, Tokenization, Inference, Context Window, Next-token Prediction, Temperature এবং Top-P।
+
+এবার দেখব, একজন User প্রশ্ন করলে LLM-এর ভেতরে শুরু থেকে শেষ পর্যন্ত কী ঘটে।
+
+### Complete Architecture
+
+ধরো, তোমার ASP.NET Core AI Chat Application-এ User প্রশ্ন করল:
 
 ```text
-User Prompt
-    ↓
-System Prompt and Application Context
-    ↓
-Tokenization
-    ↓
-Token IDs
-    ↓
-Model Processing
-    ↓
-Next-Token Probability Distribution
-    ↓
-Sampling
-    ↓
-Repeated Token Generation
-    ↓
-Output Token Decoding
-    ↓
-Validated Application Response
+Explain Dependency Injection in C# with an example.
 ```
 
-RAG application-এ lifecycle-এর আগে retrieval data যুক্ত হতে পারে:
+সম্পূর্ণ flow:
+
+```text
+1. User Prompt
+   Natural language input
+       ↓
+2. Tokenization
+   Text → Tokens → Token IDs
+       ↓
+3. Model Processing
+   Token embeddings + Transformer computation + existing weights
+       ↓
+4. Next-token Prediction
+   Candidate token scores এবং probabilities
+       ↓
+5. Sampling
+   Temperature এবং Top-P influence token selection
+       ↓
+6. Autoregressive Generation
+   Selected token next input context-এ যুক্ত হয়; repeat
+       ↓
+7. Final Response
+   Generated tokens → decoded text
+```
+
+এটি একটি simplified conceptual lifecycle। বাস্তব Transformer model-এ আরও অনেক internal operation থাকে।
+
+### প্রতিটি ধাপ একটু বিস্তারিত বুঝি
+
+**Step 1 — User Prompt**
+
+ASP.NET Core API User-এর input গ্রহণ করে এবং AI Provider-কে পাঠায়।
+
+**Step 2 — Tokenization**
+
+Tokenizer Text-কে Tokens এবং Token IDs-তে রূপান্তর করে।
+
+**Step 3 — Model Processing**
+
+Model Token IDs থেকে embeddings তৈরি করে এবং Transformer architecture-এর মাধ্যমে input process করে।
+
+এখানে Model-এর learned Parameters বা Weights ব্যবহার হয়।
+
+**Step 4 — Next-token Prediction**
+
+Model পরবর্তী Token-এর জন্য scores বা logits তৈরি করে। এগুলো থেকে probability distribution পাওয়া যায়।
+
+**Step 5 — Sampling**
+
+Temperature এবং Top-P-এর মতো configuration পরবর্তী Token নির্বাচনকে প্রভাবিত করে।
+
+**Step 6 — Autoregressive Generation**
+
+নির্বাচিত Token পরবর্তী prediction-এর context-এ যুক্ত হয়। তারপর আবার prediction হয়।
+
+**Step 7 — Final Response**
+
+Generation শেষ হলে Token IDs-কে Text-এ decode করে User-কে response দেওয়া হয়।
+
+### C#/.NET Developer হিসেবে পুরো বিষয়টি
+
+ধরো, তোমার application-এ একটি service আছে:
+
+```csharp
+public sealed class AiChatService(
+    IChatClient chatClient)
+{
+    public async Task<string> AskAsync(
+        string prompt,
+        CancellationToken cancellationToken)
+    {
+        var response = await chatClient.GetResponseAsync(
+            prompt,
+            cancellationToken: cancellationToken);
+
+        return response.Text ?? string.Empty;
+    }
+}
+```
+
+এখানে:
+
+- `IChatClient` AI Provider-এর সঙ্গে communication সহজ করে।
+- `GetResponseAsync()` inference request সম্পন্ন করে।
+- Tokenization, Transformer processing, prediction এবং generation সাধারণত Provider-এর infrastructure-এ ঘটে।
+- তোমার application final response গ্রহণ করে।
+
+তোমাকে নিজে Transformer বা Tokenizer implement করতে হচ্ছে না।
+
+এটাই AI Application Engineering-এর একটি গুরুত্বপূর্ণ ধারণা: **AI Model-এর internal mechanics বোঝা, কিন্তু প্রয়োজন ছাড়া সেগুলো নিজে implement না করা।**
+
+### RAG application context
+
+RAG application-এ generation-এর আগে relevant external context retrieve এবং assemble হতে পারে:
 
 ```text
 Question
@@ -394,6 +477,20 @@ Answer with Source Citations
 ```
 
 RAG hallucination পুরোপুরি eliminate করে না। Document freshness, access control, source validation এবং answer validation production system-এ প্রয়োজন।
+
+### একটি গুরুত্বপূর্ণ Engineering Trade-off
+
+ধরো, তোমার Banking AI application-এর response তৈরি করতে 5 সেকেন্ড লাগছে।
+
+সম্ভাব্য কারণ:
+
+- Input Token অনেক বেশি।
+- RAG থেকে অপ্রয়োজনীয় documents এসেছে।
+- Model processing ধীর।
+- Output Token limit অনেক বেশি।
+- Provider-এর latency বেশি।
+
+একজন AI Engineer হিসেবে শুধু Model পরিবর্তন করলেই হবে না। পুরো request lifecycle বিশ্লেষণ করতে হবে।
 
 ## 1.14 AI Engineering Scenario
 
@@ -471,6 +568,18 @@ record করুন এবং task-এর জন্য appropriate range নি�
 6. Transaction classification-এর জন্য high বা low temperature কোনটি বেশি উপযুক্ত এবং কেন?
 7. RAG কেন model-এর knowledge stale হওয়ার সমস্যার সম্পূর্ণ সমাধান করে না?
 
+### Lesson 03 — Final Assessment
+
+8. একটি Banking AI application-এ trained Model ব্যবহার করে RAG retrieved contextসহ User-এর transaction-related প্রশ্ন process করছে। কোন বক্তব্যটি সঠিক?
+
+   A. User-এর Prompt Model-এর Parameters পরিবর্তন করে এবং Model আবার training শুরু করে।
+
+   B. Model existing Parameters ব্যবহার করে input process করে, next token predict করে এবং autoregressive generation-এর মাধ্যমে response তৈরি করে।
+
+   C. RAG সরাসরি Model-এর Parameters পরিবর্তন করে।
+
+   D. Model সম্পূর্ণ response একটি database থেকে retrieve করে, Token prediction প্রয়োজন হয় না।
+
 ### Answer Guide
 
 1. AI Engineering application integration, evaluation, deployment এবং operations-সহ full system build করে; ML Engineering primarily model এবং ML infrastructure নিয়ে কাজ করে।
@@ -480,6 +589,558 @@ record করুন এবং task-এর জন্য appropriate range নি�
 5. Model প্রতি step candidate token-এর probability হিসাব করে এবং sampling অনুযায়ী sequentially next token নির্বাচন করে।
 6. Classification-এর জন্য সাধারণত low temperature বেশি appropriate, কারণ consistency এবং predictable output priority।
 7. RAG retrieval quality, source freshness, access control এবং answer validation-এর উপর নির্ভরশীল। Retrieval ছাড়াও model unsupported বা incorrect information তৈরি করতে পারে।
+8. **B.** Inference-এর সময় RAG context prompt-এ যুক্ত হতে পারে, কিন্তু এটি trained parameters পরিবর্তন করে না। Model existing parameters দিয়ে next-token prediction এবং autoregressive generation চালায়।
+
+## 1.17 Lesson 04 — Part 01: Machine Learning (ML) কী?
+
+সহজ ভাষায়:
+
+**Machine Learning হলো AI-এর এমন একটি পদ্ধতি, যেখানে Computer-কে প্রতিটি পরিস্থিতির জন্য আলাদা আলাদা Rule লিখে না দিয়ে Data থেকে Pattern শিখতে দেওয়া হয়।**
+
+### Traditional Programming বনাম Machine Learning
+
+ধরো, তুমি একটি Banking Application তৈরি করছ। তোমার কাজ হলো Transaction দেখে Fraud শনাক্ত করা।
+
+**Traditional Programming**
+
+Input data:
+
+- Transaction amount
+- Location
+- Time
+
+Programmed rules:
+
+```text
+Amount > €5,000 হলে Flag করো
+```
+
+Output:
+
+```text
+Fraud / Not Fraud
+```
+
+**Machine Learning**
+
+Historical transaction data:
+
+- আগের Fraud এবং Legitimate Transactions
+
+ML training algorithm:
+
+- Data থেকে Pattern শেখে
+
+Trained ML model:
+
+- নতুন Transaction Fraud হওয়ার সম্ভাবনা Predict করে
+
+### একটি বাস্তব উদাহরণ
+
+ধরো, Bank-এর কাছে কয়েক বছরের Transaction History আছে:
+
+| Amount | Location | Time | Actual Result |
+| --- | --- | --- | --- |
+| €50 | Germany | 10 AM | Legitimate |
+| €100 | Germany | 11 AM | Legitimate |
+| €8,000 | Unknown country | 3 AM | Fraud |
+| €20 | Germany | 2 PM | Legitimate |
+| €6,000 | Unknown country | 4 AM | Fraud |
+
+ML Algorithm এই Data থেকে বিভিন্ন Pattern শিখতে পারে।
+
+তারপর নতুন Transaction এলে:
+
+- Amount: €7,500
+- Location: Unknown country
+- Time: 3 AM
+
+Model Predict করতে পারে:
+
+```text
+Fraud probability: 92%
+```
+
+এটি একটি illustrative probability, বাস্তব কোনো trained model-এর output নয়।
+
+**গুরুত্বপূর্ণ:** ML Model কোনো নির্দিষ্ট Rule মুখস্থ করে না। Training Data থেকে এমন Mathematical Patterns শেখে, যা দিয়ে নতুন Data সম্পর্কে Prediction করতে পারে।
+
+### C#/.NET Developer হিসেবে পার্থক্য
+
+Traditional C#:
+
+```csharp
+public bool IsFraud(Transaction transaction)
+{
+    return transaction.Amount > 5000;
+}
+```
+
+এখানে Developer Rule লিখেছে।
+
+ML-based approach:
+
+```csharp
+public FraudPrediction Predict(Transaction transaction)
+{
+    return fraudModel.Predict(transaction);
+}
+```
+
+এখানে Model আগে থেকেই historical data দিয়ে train করা। Application শুধু নতুন Transaction পাঠিয়ে Prediction নিচ্ছে।
+
+বাস্তবে `fraudModel` কোনো ML.NET model, external ML API বা অন্য inference service হতে পারে।
+
+### Knowledge Check — Question 1
+
+একটি Bank নতুন Fraud Detection System তৈরি করছে।
+
+তাদের কাছে ১০ লাখ Historical Transaction আছে, যার মধ্যে কোনগুলো Fraud এবং কোনগুলো Legitimate তা জানা আছে।
+
+তারা চায় System যেন এই Data থেকে Pattern শিখে নতুন Transaction-এর Fraud হওয়ার সম্ভাবনা Predict করতে পারে।
+
+কোন Approach সবচেয়ে উপযুক্ত?
+
+**A.** প্রতিটি সম্ভাব্য Fraud Scenario-এর জন্য C#-এ আলাদা Rule লিখব।
+
+**B.** Historical Data দিয়ে ML Model Train করব, তারপর নতুন Transaction Predict করব।
+
+**C.** সব Transaction সরাসরি LLM-এ পাঠিয়ে Fraud শনাক্ত করব।
+
+**D.** Database-এ সব Transaction Store করলেই Fraud Detection হয়ে যাবে।
+
+**Answer Guide**
+
+**B.** Historical data-তে Fraud এবং Legitimate-এর label আছে, তাই supervised ML training ব্যবহার করে pattern শেখানো এবং নতুন transaction predict করা এই Scenario-এর সবচেয়ে উপযুক্ত approach।
+
+## 1.18 Lesson 04 — Part 02: Supervised Learning
+
+প্রথমে একটি সহজ ধারণা বুঝি।
+
+**Supervised Learning হলো Machine Learning-এর এমন একটি পদ্ধতি, যেখানে Model-কে Input Data-এর সঙ্গে সঠিক Answer (Label) দিয়েও Train করা হয়।**
+
+অর্থাৎ, Model শুধু Data দেখে না; প্রতিটি Training Example-এর expected answer-ও জানে।
+
+### বাস্তব উদাহরণ: Banking Fraud Detection
+
+ধরো, আমাদের কাছে নিচের Training Dataset আছে:
+
+| Transaction Amount | Location | Time | Label |
+| --- | --- | --- | --- |
+| €50 | Germany | 10 AM | Legitimate |
+| €8,000 | Unknown | 3 AM | Fraud |
+| €100 | Germany | 11 AM | Legitimate |
+| €6,000 | Unknown | 4 AM | Fraud |
+
+এখানে Model-কে আমরা Input এবং Correct Answer দুটোই দিচ্ছি।
+
+**দুটি গুরুত্বপূর্ণ Term:**
+
+- **Features:** যেসব Input Data ব্যবহার করে Model শেখে। যেমন Amount, Location, Time।
+- **Label:** যে Answer বা Result Model-কে শেখানো হচ্ছে। যেমন Fraud অথবা Legitimate।
+
+**Supervised Learning Architecture**
+
+```text
+Training Dataset
+Features + Labels
+        ↓
+ML Training Algorithm
+Input এবং Correct Answer-এর সম্পর্ক শেখে
+        ↓
+Trained Model
+        ↓
+New Transaction → Prediction
+Fraud / Legitimate
+```
+
+### Supervised Learning-এর দুটি প্রধান Task
+
+#### Classification
+
+কোনো Data কোন Category বা Class-এর অন্তর্ভুক্ত তা Predict করা।
+
+উদাহরণ:
+
+- Fraud / Legitimate
+- Spam / Not Spam
+- Approved / Rejected
+- Customer Will Leave / Will Stay
+
+**Classification:** Category বা Class Predict করে।
+
+#### Regression
+
+কোনো Numerical Value Predict করা।
+
+উদাহরণ:
+
+- আগামী মাসের Sales কত হবে?
+- একটি House-এর সম্ভাব্য Price কত?
+- আগামী সপ্তাহে কতগুলো Transaction হতে পারে?
+
+**Regression:** Numerical Value Predict করে।
+
+| Task | Prediction Output | উদাহরণ |
+| --- | --- | --- |
+| Classification | Category বা class | Fraud / Legitimate |
+| Regression | Numerical value | House price / Monthly sales |
+
+### C#/.NET Developer হিসেবে বোঝা
+
+ধরো, আমাদের একটি House Price Prediction Model আছে।
+
+Input Features:
+
+```csharp
+public sealed class HouseFeatures
+{
+    public double Area { get; set; }
+    public int Bedrooms { get; set; }
+    public int Age { get; set; }
+}
+```
+
+Expected Label:
+
+```csharp
+public sealed class HousePriceLabel
+{
+    public decimal Price { get; set; }
+}
+```
+
+Training Data-তে House-এর Features এবং Actual Price থাকবে।
+
+Trained Model নতুন House-এর Features পেলে Price Predict করবে।
+
+এখানে Price একটি Numerical Value, তাই এটি Regression Task।
+
+### Knowledge Check — Question 2
+
+একটি Bank-এর AI System নিচের কাজগুলো করতে চায়:
+
+1. Transaction Fraud নাকি Legitimate তা নির্ধারণ করা।
+2. আগামী মাসে Customer কত টাকা Spend করবে তা Predict করা।
+
+কোন Classification সঠিক?
+
+**A.** দুটোই Classification
+
+**B.** প্রথমটি Regression, দ্বিতীয়টি Classification
+
+**C.** প্রথমটি Classification, দ্বিতীয়টি Regression
+
+**D.** দুটোই Regression
+
+**Answer Guide**
+
+**C.** Fraud নাকি Legitimate নির্ধারণ করা একটি category prediction, তাই এটি Classification। Customer-এর আগামী মাসের spending একটি numerical value predict করা, তাই এটি Regression।
+
+## 1.19 Lesson 04 — অন্যান্য Learning Approach
+
+### Unsupervised Learning
+
+**Unsupervised Learning**-এ Training Dataset-তে সাধারণত predefined correct answer বা label থাকে না।
+
+Model নিজে Data-তে pattern, similarity বা structure খোঁজে। ব্যবহার করা হয়:
+
+- Customer segmentation
+- Transaction pattern clustering
+- Anomaly detection
+- Dataset grouping
+
+```text
+Data
+  ↓
+Pattern discovery
+  ↓
+Clusters / Similar groups / Anomalies
+```
+
+### Reinforcement Learning
+
+**Reinforcement Learning (RL)**-এ একটি agent environment পর্যবেক্ষণ করে action নেয়।
+
+প্রত্যেক action-এর পরে সে reward বা penalty পায়। Feedback ব্যবহার করে ভবিষ্যতের decision উন্নত করে।
+
+```text
+Environment State
+        ↓
+Agent Action
+        ↓
+Reward / Penalty
+        ↓
+Policy Improvement
+        ↓
+Future Decision
+```
+
+#### Robot-এর সিদ্ধান্ত
+
+Robot কোনো predefined correct answer অনুসরণ করছে না। বরং:
+
+1. Environment-এর বর্তমান State পর্যবেক্ষণ করছে।
+2. একটি Action নিচ্ছে।
+3. Action-এর ফলাফল থেকে Reward বা Penalty পাচ্ছে।
+4. Feedback ব্যবহার করে ভবিষ্যতের Decision উন্নত করছে।
+
+এটাই **Reinforcement Learning (RL)**।
+
+### তিনটি Learning Approach
+
+| Approach | শেখার Input | মূল উদ্দেশ্য |
+| --- | --- | --- |
+| Supervised Learning | Data + correct answer/label | Known answers থেকে prediction বা classification শেখা |
+| Unsupervised Learning | Data only | Pattern বা structure নিজে খুঁজে বের করা |
+| Reinforcement Learning | Action + reward/penalty | Environment-এ দীর্ঘমেয়াদী reward maximize করা |
+
+## 1.20 Lesson 04 — Part 05: ML Training Lifecycle
+
+এবার একজন AI Engineer হিসেবে বুঝতে হবে, বাস্তবে একটি Machine Learning Model কীভাবে তৈরি করে Production-এ ব্যবহার করা হয়।
+
+একটি ML Model তৈরি করা শুধু Training Algorithm চালানো নয়। এর একটি সম্পূর্ণ Engineering Lifecycle আছে।
+
+### Machine Learning Lifecycle
+
+1. **Data Collection**
+
+Database, API বা অন্য Source থেকে Data সংগ্রহ।
+
+2. **Data Preparation**
+
+Missing values, duplicate এবং incorrect data ঠিক করা।
+
+3. **Feature Engineering**
+
+Model-এর জন্য প্রয়োজনীয় Input Features তৈরি করা।
+
+4. **Train / Validation / Test Split**
+
+Data-কে আলাদা ভাগে ভাগ করা।
+
+5. **Model Training**
+
+Training Data দিয়ে Model শেখানো।
+
+6. **Model Evaluation**
+
+নতুন Data-তে Model কতটা ভালো কাজ করছে যাচাই করা।
+
+7. **Deployment**
+
+Model-কে API বা অন্য Application-এর মাধ্যমে ব্যবহারযোগ্য করা।
+
+8. **Monitoring**
+
+Production Performance, Prediction Quality ও Data Drift পর্যবেক্ষণ করা।
+
+### Train, Validation এবং Test Data
+
+ধরো, তোমার কাছে ১০০,০০০টি Historical Transaction আছে।
+
+একটি উদাহরণমূলক split:
+
+| Dataset | Percentage | কাজ |
+| --- | --- | --- |
+| Training | 70% | Model শেখানো |
+| Validation | 15% | Model এবং hyperparameter নির্বাচন |
+| Test | 15% | Final performance যাচাই |
+
+এই অনুপাত বাধ্যতামূলক নয়। Dataset ও সমস্যার ধরন অনুযায়ী পরিবর্তন হতে পারে।
+
+**কেন তিন ভাগ?**
+
+ধরো, Model-কে একই প্রশ্ন ও উত্তর বারবার দেখিয়ে Train করলে সে সেগুলো মুখস্থ করতে পারে।
+
+কিন্তু নতুন Transaction এলে ভালো Prediction নাও দিতে পারে।
+
+এই সমস্যার নাম **Overfitting**।
+
+পরবর্তী অংশে আমরা Overfitting, Underfitting এবং Generalization বিস্তারিত শিখব।
+
+### Knowledge Check — Question 5
+
+ধরো, একটি Fraud Detection Model Training Data-তে 99% Accuracy পাচ্ছে।
+
+কিন্তু নতুন, আগে কখনো না দেখা Test Data-তে মাত্র 65% Accuracy পাচ্ছে।
+
+সবচেয়ে সম্ভাব্য সমস্যা কোনটি?
+
+**A.** Underfitting
+
+**B.** Overfitting
+
+**C.** Reinforcement Learning
+
+**D.** Tokenization
+
+**Answer Guide**
+
+**B.** Training data-তে অত্যন্ত ভালো এবং unseen test data-তে অনেক কম accuracy বড় ধরনের generalization gap নির্দেশ করে। এটি সাধারণত Overfitting-এর লক্ষণ।
+
+### সঠিক উত্তর — B (Feature Engineering)
+
+চমৎকার! তোমার উত্তর সঠিক।
+
+**কেন B সঠিক?**
+
+Raw Transaction Data থেকে আমরা নতুন অর্থবহ Features তৈরি করেছি:
+
+- `TransactionsInLast10Minutes` — Customer-এর Transaction Frequency বোঝায়।
+- `IsNewCountry` — Customer-এর পরিচিত Transaction Pattern থেকে ভিন্নতা বোঝায়।
+
+এগুলো Model-কে আরও ভালো Pattern শিখতে সাহায্য করতে পারে।
+
+একজন AI Engineer হিসেবে মনে রাখবে:
+
+**ভালো Model তৈরি করতে শুধু ভালো Algorithm যথেষ্ট নয়; ভালো Data এবং ভালো Features-ও গুরুত্বপূর্ণ।**
+
+## 1.21 Lesson 04 — Part 08: ML.NET দিয়ে Practical C# Implementation
+
+এবার আমাদের শেখা Concepts-গুলো বাস্তব .NET Development-এর সঙ্গে যুক্ত করি।
+
+আমরা একটি ছোট Fraud Classification Model-এর Architecture বুঝব।
+
+### .NET ML Architecture
+
+```text
+Historical Transaction Data
+Amount, Transaction Count, Fraud Label
+        ↓
+ML.NET Training Pipeline
+Data Preparation + Algorithm + Training
+        ↓
+Trained Model (.zip)
+        ↓
+ASP.NET Core Web API
+Load Model → Predict → Return Result
+```
+
+### Training Data Model
+
+```csharp
+public sealed class TransactionData
+{
+    public float Amount { get; set; }
+
+    public float TransactionsInLast10Minutes { get; set; }
+
+    // True = Fraud, False = Legitimate
+    public bool IsFraud { get; set; }
+}
+```
+
+এখানে:
+
+- `Amount` এবং `TransactionsInLast10Minutes` = Features
+- `IsFraud` = Label
+
+### Prediction Model
+
+```csharp
+public sealed class FraudPrediction
+{
+    [ColumnName("PredictedLabel")]
+    public bool IsFraud { get; set; }
+
+    public float Probability { get; set; }
+
+    public float Score { get; set; }
+}
+```
+
+### ML.NET Training Pipeline
+
+এটি একটি illustrative Binary Classification Training Pipeline:
+
+```csharp
+var mlContext = new MLContext(seed: 42);
+
+var data = mlContext.Data.LoadFromEnumerable(trainingData);
+
+var pipeline = mlContext.Transforms
+    .Concatenate(
+        "Features",
+        nameof(TransactionData.Amount),
+        nameof(TransactionData.TransactionsInLast10Minutes))
+    .Append(
+        mlContext.BinaryClassification.Trainers
+            .SdcaLogisticRegression(
+                labelColumnName: nameof(TransactionData.IsFraud),
+                featureColumnName: "Features"));
+
+var model = pipeline.Fit(data);
+
+mlContext.Model.Save(
+    model,
+    data.Schema,
+    "fraud-model.zip");
+```
+
+এখানে গুরুত্বপূর্ণ কয়েকটি বিষয়:
+
+| Code | কাজ |
+| --- | --- |
+| `MLContext` | ML.NET-এর মূল Entry Point |
+| `LoadFromEnumerable` | C# Data থেকে Training Dataset |
+| `Concatenate` | Features একত্র করা |
+| `SdcaLogisticRegression` | Classification Algorithm |
+| `Fit()` | Model Training |
+| `Model.Save()` | Trained Model সংরক্ষণ |
+
+বাস্তব Production Training-এ Training, Validation এবং Test Dataset আলাদা রাখতে হবে। শুধু Training Data দিয়ে `Fit()` করলেই Model Production-ready হয়ে যায় না।
+
+### ASP.NET Core থেকে Prediction
+
+Training শেষ হওয়ার পর Model Load করে নতুন Transaction-এর Prediction করা যায়।
+
+```csharp
+var mlContext = new MLContext();
+
+ITransformer model = mlContext.Model.Load(
+    "fraud-model.zip",
+    out var modelSchema);
+
+var predictionEngine =
+    mlContext.Model.CreatePredictionEngine<
+        TransactionData,
+        FraudPrediction>(model);
+
+var transaction = new TransactionData
+{
+    Amount = 7500,
+    TransactionsInLast10Minutes = 8
+};
+
+var result = predictionEngine.Predict(transaction);
+```
+
+এখানে `PredictionEngine` সহজ Demonstration-এর জন্য। ASP.NET Core-এর concurrent Production Application-এ এটিকে সরাসরি Singleton হিসেবে ব্যবহার করা উচিত নয়; এটি thread-safe নয়। Production-এ `PredictionEnginePool` বা উপযুক্ত concurrent inference strategy ব্যবহার করা যায়।
+
+### Knowledge Check — Question 8
+
+ধরো, তুমি একটি ML.NET Model তৈরি করেছ।
+
+এই Code:
+
+```csharp
+var model = pipeline.Fit(data);
+```
+
+এখানে `Fit(data)`-এর মূল কাজ কী?
+
+**A.** Model-কে HTTP API হিসেবে Deploy করা।
+
+**B.** Training Data ব্যবহার করে Model Train করা।
+
+**C.** Database থেকে Transaction Delete করা।
+
+**D.** Model-এর Prediction সরাসরি Customer-কে পাঠানো।
+
+**Answer Guide**
+
+**B.** `Fit(data)` pipeline-এর transformations এবং configured trainer ব্যবহার করে training data থেকে model train করে। এটি deployment বা prediction execution করে না।
 
 ## Chapter Summary
 
