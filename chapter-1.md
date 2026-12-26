@@ -1142,6 +1142,1094 @@ var model = pipeline.Fit(data);
 
 **B.** `Fit(data)` pipeline-এর transformations এবং configured trainer ব্যবহার করে training data থেকে model train করে। এটি deployment বা prediction execution করে না।
 
+## 1.22 Chapter 01 - Lesson 06: Understanding Natural Language Processing (NLP)
+
+আজ আমরা শিখব কীভাবে Computer মানুষের ভাষা বুঝতে, বিশ্লেষণ করতে এবং ব্যবহার করতে পারে।
+
+এই Lesson-টি খুব গুরুত্বপূর্ণ। কারণ পরবর্তী সময়ে LLM, Embeddings, Vector Database, Semantic Search এবং RAG শেখার জন্য NLP-এর ভিত্তি জানা প্রয়োজন।
+
+### 1. NLP কী?
+
+**NLP (Natural Language Processing)** হলো Artificial Intelligence-এর একটি শাখা, যার মাধ্যমে Computer মানুষের ভাষা (Text বা Speech) process, analyze এবং understand করার চেষ্টা করে।
+
+সহজ উদাহরণ:
+
+তুমি একটি Banking Application-এ লিখলে:
+
+> গত মাসে আমার মোট কত টাকা খরচ হয়েছে?
+
+Computer-কে বুঝতে হবে:
+
+- User কী জানতে চাচ্ছে?
+- কোন সময়ের Transaction দরকার?
+- কোন তথ্য Database থেকে আনতে হবে?
+- কীভাবে উত্তর তৈরি করতে হবে?
+
+এই ভাষা বোঝা ও বিশ্লেষণের কাজের একটি বড় অংশ NLP-এর অন্তর্ভুক্ত।
+
+### 2. NLP কোথায় ব্যবহার হয়?
+
+![Customer support chatbot](https://images.openai.com/static-rsc-4/IXAsNU94B9p4iYFl8CrKJNviLzBGDR62rUwtvf2ZHsszkYRidqLOT4yv2Rxa5-Iz1a6kMBgn7FgO90VEDfaCa0plmgWE3l_k9g18bTQYXj4ppjNaSxgR6LxNROFzMYrnMRIQemF0vi9Ojt6m-KI-l-0ir1yFMkp4HdUaQvkbQ8A?purpose=inline)
+
+**Chatbots**
+
+Customer-এর প্রশ্ন বুঝে উত্তর দেওয়া।
+
+![Sentiment analysis](https://images.openai.com/static-rsc-4/OsMv0DBJsqZCY3Ppw5cxnoln7KPQQPTQeR5iWzdFjR2LZVKHzNQBOgvrQT4rWgV5Dm9Ba3D_-3FbwRmfbQrVjetkGuE2WhdudGEV6_HZ43OCuksvYigXB0TgyKODDWNRly6ktVL9ayjRAuiFSEk1g9aLOASHxPU7XeGKg25OAks?purpose=inline)
+
+**Sentiment Analysis**
+
+Customer feedback Positive, Negative নাকি Neutral তা বোঝা।
+
+![Machine translation](https://images.openai.com/static-rsc-4/AxY63lm79actNaGhdnKTg3yguRHwPjiQlh-ovC65UAG3dyNpckOWqkMrcSyzAC7X2ecZQl16a4BLQ72bHPajCekBrG6AnsesZpTPquokvhxg5CLF11T-FlRpvhANIkcVHX1u5jvE7RgykNjET58i42DS9A-WHN0bDNGXrksdbxM?purpose=inline)
+
+**Machine Translation**
+
+বাংলা থেকে ইংরেজি বা ইংরেজি থেকে জার্মান অনুবাদ।
+
+![Spam detection](https://images.openai.com/static-rsc-4/WWSobtAdKYhbZMwaBIqQzg0jcdBD0ctvW7hGQ1BPc4RCp26kANJUC8xAK4D7lodL_-oerSndvmnCgAsf2BDmlcTtfSQZ-WsKxtMRcPrwZwMbJuyM_wGzwPQ7ezb399wx3U1wHlNw7aNTKehWifqyuDK_rDCBJUbFZkKvxKvQbaA?purpose=inline)
+
+**Spam Detection**
+
+Email Spam নাকি legitimate তা শনাক্ত করা।
+
+### 3. Traditional NLP vs Modern NLP
+
+NLP-এর পদ্ধতি সময়ের সঙ্গে পরিবর্তিত হয়েছে।
+
+| Traditional NLP | Modern NLP |
+| --- | --- |
+| Rule-based processing | Neural Networks |
+| Keyword matching | Context understanding |
+| Bag of Words | Embeddings |
+| TF-IDF | Transformer Models |
+| Manual feature engineering | Learned representations |
+
+উদাহরণ:
+
+ধরো, দুটি বাক্য:
+
+1. "I am happy."
+2. "I am feeling great."
+
+Keyword matching করলে বাক্য দুটির শব্দ আলাদা। কিন্তু অর্থ প্রায় একই।
+
+Modern NLP-এর Embeddings ব্যবহার করে এই semantic similarity বোঝা সম্ভব।
+
+**মনে রাখবে:** Traditional NLP এখনও অনেক ক্ষেত্রে কার্যকর। সব সমস্যার জন্য LLM বা Transformer প্রয়োজন হয় না।
+
+### 4. Text Preprocessing কী?
+
+Computer-কে Text বিশ্লেষণ করতে দেওয়ার আগে অনেক সময় Text পরিষ্কার ও প্রস্তুত করতে হয়। এই প্রক্রিয়াকে **Text Preprocessing** বলে।
+
+ধরো, User লিখেছে:
+
+```text
+"   HELLO!!! I am using ChatGPT.   "
+```
+
+Preprocessing-এর পর হতে পারে:
+
+```text
+"hello i am using chatgpt"
+```
+
+সাধারণত Preprocessing-এর কাজগুলো হলো:
+
+| Technique | কাজ |
+| --- | --- |
+| Lowercasing | সব অক্ষর ছোট হাতের করা |
+| Removing Extra Spaces | অতিরিক্ত Space সরানো |
+| Punctuation Removal | অপ্রয়োজনীয় punctuation সরানো |
+| Stopword Removal | নির্দিষ্ট অপ্রয়োজনীয় শব্দ বাদ দেওয়া |
+| Tokenization | Text-কে ছোট ছোট Token-এ ভাগ করা |
+
+তবে প্রতিটি NLP task-এ সব preprocessing দরকার হয় না।
+
+**একটি গুরুত্বপূর্ণ সতর্কতা:** LLM বা Transformer-based model-এর ক্ষেত্রে অতিরিক্ত preprocessing ক্ষতিকর হতে পারে। যেমন punctuation বা word order সরিয়ে ফেললে বাক্যের অর্থ বদলে যেতে পারে। তাই কাজ অনুযায়ী preprocessing করতে হবে।
+
+### 5. C# দিয়ে একটি Simple Example
+
+ধরো, আমাদের একটি Customer Feedback Analysis System আছে।
+
+```csharp
+using System.Text.RegularExpressions;
+
+public static class TextPreprocessor
+{
+    public static string Normalize(string text)
+    {
+        text = text.ToLowerInvariant();
+
+        text = Regex.Replace(text, @"[^\w\s]", "");
+
+        text = Regex.Replace(text, @"\s+", " ");
+
+        return text.Trim();
+    }
+}
+```
+
+ব্যবহার:
+
+```csharp
+var input = "   HELLO!!! I am using ChatGPT.   ";
+
+var result = TextPreprocessor.Normalize(input);
+
+Console.WriteLine(result);
+```
+
+Output:
+
+```text
+hello i am using chatgpt
+```
+
+এটি শুধু একটি শিক্ষামূলক উদাহরণ। Production NLP system-এ ভাষা অনুযায়ী উপযুক্ত tokenizer ও preprocessing library ব্যবহার করা ভালো।
+
+### 6. Real-world Engineering Example
+
+ধরো, তুমি একটি ASP.NET Core API তৈরি করছো, যেখানে Customer Feedback-এর Sentiment Analysis করা হবে।
+
+**Customer Feedback**
+
+```text
+"I LOVE this banking app!!!"
+```
+
+**Text Preprocessing**
+
+Normalize text
+
+**NLP Model**
+
+Analyze sentiment
+
+**Prediction**
+
+```text
+Positive
+```
+
+এখানে C# Application API request গ্রহণ করছে, আর NLP Model sentiment prediction করছে।
+
+### Knowledge Check — Question 1
+
+ধরো, একটি NLP System-এর কাছে নিচের দুটি বাক্য আছে:
+
+- "I love this product."
+- "I LOVE this product!!!"
+
+তুমি চাও, শুধু uppercase/lowercase এবং punctuation-এর পার্থক্য যেন Text Analysis-এ অপ্রয়োজনীয় সমস্যা তৈরি না করে।
+
+কোন preprocessing technique সবচেয়ে উপযুক্ত?
+
+**A.** Lowercasing এবং punctuation normalization
+
+**B.** সব শব্দ মুছে ফেলা
+
+**C.** বাক্যকে Reverse করা
+
+**D.** প্রতিটি শব্দের অর্থ পরিবর্তন করা
+
+তোমার উত্তর কী?
+
+**Answer Guide**
+
+**A.** `Lowercasing` এবং punctuation removal/normalization uppercase ও punctuation-এর পার্থক্য কমিয়ে দুটি বাক্যকে একই ধরনের text representation দেয়। বাক্যটি reverse করা বা শব্দ মুছে দেওয়া information loss তৈরি করবে।
+
+সঠিক উত্তর!
+🎉
+
+তোমার উত্তর: **A. Lowercasing এবং punctuation normalization।**
+
+একদম ঠিক!
+
+দুটি বাক্য:
+
+```text
+I love this product.
+I LOVE this product!!!
+```
+
+Normalization-এর পর:
+
+```text
+i love this product
+i love this product
+```
+
+এখন NLP System সহজে একই ধরনের Text হিসেবে process করতে পারবে।
+
+**Engineering Insight:** সবসময় punctuation remove করা উচিত নয়। যেমন:
+
+- `I'm happy` বনাম `I'm not happy`
+- `Let's eat, Grandma!` বনাম `Let's eat Grandma!`
+
+Punctuation এবং শব্দের অবস্থান অর্থ পরিবর্তন করতে পারে।
+
+### Lesson 06 - Topic 6: Tokenization
+
+এটি NLP-এর অন্যতম গুরুত্বপূর্ণ Concept।
+
+**Tokenization কী?**
+
+Tokenization হলো Text-কে ছোট ছোট অংশে ভাগ করার প্রক্রিয়া। এই অংশগুলোকে Token বলে।
+
+উদাহরণ:
+
+Input:
+
+```text
+I love artificial intelligence
+```
+
+Word-based Tokenization:
+
+```text
+["I", "love", "artificial", "intelligence"]
+```
+
+এখানে ৪টি Word Token পাওয়া গেল।
+
+কিন্তু সব Tokenization Word-based হয় না।
+
+#### Tokenization-এর বিভিন্ন পদ্ধতি
+
+**1. Word-based Tokenization**
+
+প্রতিটি Word-কে আলাদা Token হিসেবে বিবেচনা করে।
+
+```text
+"Hello world"
+→ ["Hello", "world"]
+```
+
+**2. Character-based Tokenization**
+
+প্রতিটি Character আলাদা Token।
+
+```text
+"Hello"
+→ ["H", "e", "l", "l", "o"]
+```
+
+**3. Subword Tokenization**
+
+একটি Word-কে একাধিক ছোট অংশে ভাগ করতে পারে।
+
+```text
+"unbelievable"
+→ ["un", "believ", "able"]
+```
+
+উপরের Subword বিভাজনটি শুধু ধারণা বোঝানোর উদাহরণ। বাস্তব Tokenizer ভিন্নভাবে ভাগ করতে পারে।
+
+#### LLM-এর ক্ষেত্রে Tokenization কেন গুরুত্বপূর্ণ?
+
+GPT-এর মতো LLM সাধারণত সরাসরি Text নিয়ে Neural Network-এর ভিতরে কাজ করে না।
+
+প্রথমে:
+
+**Input Text**
+
+```text
+Hello, how are you?
+```
+
+**Tokenizer**
+
+```text
+["Hello", ",", " how", " are", " you", "?"]
+```
+
+**Token IDs**
+
+```text
+["Hello" → 15496, ...]
+```
+
+**Model Processing**
+
+```text
+Token IDs → Embeddings → Transformer
+```
+
+মনে রাখবে:
+
+- Word এবং Token এক জিনিস নয়।
+- একটি Word একাধিক Token হতে পারে।
+- Tokenizer অনুযায়ী Token-এর সংখ্যা পরিবর্তিত হয়।
+- API Cost এবং Context Window সাধারণত Token-এর সঙ্গে সম্পর্কিত।
+
+#### C#/.NET Example
+
+আমরা একটি abstraction কল্পনা করতে পারি:
+
+```csharp
+public interface ITokenizer
+{
+    IReadOnlyList<int> Encode(string text);
+}
+```
+
+এখানে `Encode()` Text-কে Token ID-তে রূপান্তর করবে।
+
+এটি একটি conceptual interface; বাস্তব Tokenizer implementation ব্যবহার করতে হবে সংশ্লিষ্ট Model-এর tokenizer specification অনুযায়ী।
+
+### Knowledge Check - Question 2
+
+ধরো, একটি Word হলো:
+
+```text
+unbelievable
+```
+
+Subword Tokenization-এর ক্ষেত্রে কোন বক্তব্যটি সঠিক?
+
+**A.** সবসময় পুরো Word-টি একটি Token হবে।
+
+**B.** Word-টি একাধিক ছোট Token-এ ভাগ হতে পারে।
+
+**C.** Word-টি সবসময় ১১টি Character Token হবে।
+
+**D.** Tokenization-এর সঙ্গে LLM-এর কোনো সম্পর্ক নেই।
+
+তোমার উত্তর কী?
+
+সঠিক উত্তর!
+🎉
+
+তোমার উত্তর: **B. Word-টি একাধিক ছোট Token-এ ভাগ হতে পারে।**
+
+একদম ঠিক!
+
+উদাহরণ হিসেবে:
+
+```text
+unbelievable
+       ↓
+["un", "believ", "able"]
+```
+
+আবার অন্য Tokenizer-এ একই Word এক বা দুইটি Token-ও হতে পারে।
+
+**গুরুত্বপূর্ণ Engineering Insight:**
+
+একই Text-এর Token Count বিভিন্ন Model বা Tokenizer-এ আলাদা হতে পারে। তাই LLM API-এর Cost এবং Context Window হিসাব করার সময় সংশ্লিষ্ট Model-এর Tokenizer ব্যবহার করা উচিত।
+
+### Lesson 06 - Topic 7: Stemming vs Lemmatization
+
+এবার NLP-এর দুটি গুরুত্বপূর্ণ Text Normalization Technique শিখব।
+
+দুটির উদ্দেশ্য কাছাকাছি: একটি Word-এর বিভিন্ন Form-কে একটি Common Form-এ নিয়ে আসা।
+
+#### 1. Stemming কী?
+
+Stemming হলো Word-এর শেষে বা শুরুতে থাকা কিছু অংশ সরিয়ে একটি Root-like Form তৈরি করা।
+
+| Original Word | Stem |
+| --- | --- |
+| playing | play |
+| played | play |
+| studies | studi |
+| running | run |
+
+এখানে `studi` একটি grammatical root নয়। Stemming সবসময় Dictionary-এর সঠিক Word তৈরি করে না।
+
+#### 2. Lemmatization কী?
+
+Lemmatization হলো Word-এর grammatical context ও linguistic rules ব্যবহার করে তার সঠিক Base Form বা Lemma বের করা।
+
+| Original Word | Lemma |
+| --- | --- |
+| playing | play |
+| played | play |
+| studies | study |
+| better | good |
+| was | be |
+
+বিশেষ করে `better → good` এবং `was → be` বুঝতে হবে। শুধু suffix বাদ দিয়ে এই পরিবর্তন করা যায় না।
+
+#### Stemming vs Lemmatization
+
+| বিষয় | Stemming | Lemmatization |
+| --- | --- | --- |
+| পদ্ধতি | Rule-based cutting | Linguistic analysis |
+| Output | সবসময় সঠিক Word নয় | সাধারণত Dictionary form |
+| Complexity | তুলনামূলক কম | তুলনামূলক বেশি |
+| Context | সাধারণত বিবেচনা করে না | প্রয়োজন অনুযায়ী বিবেচনা করে |
+
+#### C#/.NET Example
+
+ধরো, আমাদের Customer Search System আছে।
+
+Customer লিখেছে:
+
+```text
+I am running a business
+```
+
+Stemming বা Lemmatization ব্যবহার করে `running`-কে `run`-এর সঙ্গে সম্পর্কিত করা সম্ভব।
+
+তবে একটি গুরুত্বপূর্ণ বিষয়: আধুনিক Transformer-based LLM সাধারণত নিজস্ব Tokenizer ও learned representations ব্যবহার করে। সেখানে Traditional Stemming/Lemmatization সবসময় প্রয়োজন হয় না।
+
+#### Real-world Use Case
+
+ধরো, Banking Application-এ Search System তৈরি করছো।
+
+Customer Search করছে:
+
+```text
+"transactions"
+```
+
+কিন্তু Database-এ আছে:
+
+```text
+"transaction"
+```
+
+Text Normalization Search-এর সময় এই দুই Form-এর মধ্যে সম্পর্ক তৈরি করতে সাহায্য করতে পারে।
+
+### Knowledge Check - Question 3
+
+ধরো, একটি NLP System-এ নিচের Word-টি দেওয়া হলো:
+
+```text
+studies
+```
+
+তুমি চাও সঠিক Dictionary Base Form পাওয়া যাক।
+
+কোন Technique সবচেয়ে উপযুক্ত?
+
+**A.** Stemming
+
+**B.** Lemmatization
+
+**C.** Tokenization
+
+**D.** Lowercasing
+
+তোমার উত্তর কী?
+
+সঠিক উত্তর!
+🎉
+
+তোমার উত্তর: **B. Lemmatization।**
+
+কারণ `studies`-এর সঠিক Dictionary Base Form হলো `study`।
+
+Stemming করলে `studi`-এর মতো অসম্পূর্ণ Root পাওয়া যেতে পারে। কিন্তু Lemmatization linguistic rules ব্যবহার করে সঠিক Base Form বের করে।
+
+### তিনটি Concept একবারে মনে রাখো
+
+| Technique | কাজ | Example |
+| --- | --- | --- |
+| Tokenization | Text ভাগ করা | `playing` → `["playing"]` |
+| Stemming | Root-like form তৈরি | `studies` → `studi` |
+| Lemmatization | Dictionary Base Form | `studies` → `study` |
+
+### Lesson 06 - Topic 8: Bag of Words (BoW)
+
+এবার আমরা Traditional NLP-এর একটি গুরুত্বপূর্ণ Technique শিখব।
+
+**Bag of Words কী?**
+
+Bag of Words হলো এমন একটি Text Representation Technique, যেখানে একটি Document-এ কোন Word কতবার এসেছে, সেটি গণনা করা হয়।
+
+এখানে Word-এর Position বা Grammar সাধারণত বিবেচনা করা হয় না।
+
+#### Example
+
+ধরো, আমাদের দুটি Sentence আছে:
+
+Sentence 1:
+
+```text
+I love AI
+```
+
+Sentence 2:
+
+```text
+I love programming
+```
+
+প্রথমে Vocabulary তৈরি করি:
+
+```text
+["I", "love", "AI", "programming"]
+```
+
+তারপর প্রতিটি Sentence-এর Word Count বের করি।
+
+**Vocabulary**
+
+```text
+I
+love
+AI
+programming
+```
+
+**Sentence 1: I love AI**
+
+```text
+I · love · AI · programming
+
+[1, 1, 1, 0]
+```
+
+**Sentence 2: I love programming**
+
+```text
+I · love · AI · programming
+
+[1, 1, 0, 1]
+```
+
+এখন Computer Text-কে Numerical Vector হিসেবে Represent করতে পারছে।
+
+#### BoW-এর সীমাবদ্ধতা
+
+ধরো:
+
+- "I love AI"
+- "AI love I"
+
+Bag of Words দুটিকে একই Vector হিসেবে Represent করতে পারে।
+
+কারণ এটি Word-এর Order বোঝে না।
+
+আরও কিছু সীমাবদ্ধতা:
+
+1. Semantic Meaning বোঝে না।
+2. Synonym বুঝতে পারে না।
+3. বড় Vocabulary হলে Vector অনেক বড় ও Sparse হতে পারে।
+
+#### C# দিয়ে Simple BoW Example
+
+```csharp
+var sentences = new[]
+{
+    "I love AI",
+    "I love programming"
+};
+
+var vocabulary = sentences
+    .SelectMany(s => s.ToLowerInvariant().Split(' '))
+    .Distinct()
+    .ToList();
+
+foreach (var sentence in sentences)
+{
+    var words = sentence.ToLowerInvariant().Split(' ');
+
+    var vector = vocabulary
+        .Select(word => words.Count(w => w == word))
+        .ToArray();
+
+    Console.WriteLine(string.Join(", ", vector));
+}
+```
+
+এটি একটি সরল শিক্ষামূলক implementation; production tokenizer-এর বিকল্প নয়।
+
+### Knowledge Check - Question 4
+
+Bag of Words-এর সবচেয়ে বড় সীমাবদ্ধতা কোনটি?
+
+**A.** এটি Text-কে Numerical Vector-এ রূপান্তর করতে পারে না।
+
+**B.** এটি Word-এর Position বা Order সাধারণত সংরক্ষণ করে না।
+
+**C.** এটি Word Count করতে পারে না।
+
+**D.** এটি শুধু ছবি বিশ্লেষণ করতে পারে।
+
+তোমার উত্তর কী?
+
+সঠিক উত্তর!
+🎉
+
+তোমার উত্তর: **B. ২টি Document-এ থাকা Word।**
+
+একদম ঠিক!
+
+IDF-এর Formula:
+
+\[
+IDF(t)=\ln\left(\frac{N}{DF(t)}\right)
+\]
+
+ধরি মোট Document ১০০টি।
+
+**Word A:** ২টি Document-এ আছে।
+
+\[
+IDF(A)=\ln(100/2)=\ln(50)
+\]
+
+**Word B:** ৯০টি Document-এ আছে।
+
+\[
+IDF(B)=\ln(100/90)=\ln(1.11)
+\]
+
+তাই Word A-এর IDF অনেক বেশি।
+
+**মনে রাখবে:** কোনো Word যত কম Document-এ থাকে, সাধারণত তার IDF তত বেশি হয়।
+
+### Lesson 06 - Topic 10: Word Embeddings
+
+এটি আজকের Lesson-এর সবচেয়ে গুরুত্বপূর্ণ Topic-গুলোর একটি।
+
+এখান থেকেই আমরা Modern NLP, Semantic Search, Vector Database এবং RAG-এর দিকে এগোব।
+
+#### Word Embeddings কী?
+
+Word Embeddings হলো এমন একটি technique, যার মাধ্যমে Word বা Text-কে Numerical Vector-এ রূপান্তর করা হয়, যাতে তাদের অর্থগত সম্পর্ক (Semantic Relationship) Numerical Space-এ প্রকাশ পেতে পারে।
+
+সহজভাবে:
+
+Computer-এর কাছে নিচের Word-গুলো:
+
+- King
+- Queen
+- Apple
+- Car
+
+শুধু Text হিসেবে থাকে। কিন্তু Embeddings-এর মাধ্যমে প্রতিটি Word-এর জন্য একটি Numerical Representation তৈরি করা যায়।
+
+শিক্ষামূলক উদাহরণ:
+
+**Word → Vector**
+
+**King**
+
+```text
+[0.82, 0.41, 0.73, ...]
+```
+
+**Queen**
+
+```text
+[0.79, 0.45, 0.71, ...]
+```
+
+**Apple**
+
+```text
+[0.12, 0.91, 0.24, ...]
+```
+
+উপরের সংখ্যাগুলো কাল্পনিক, শুধু ধারণা বোঝানোর জন্য।
+
+King এবং Queen-এর Vector কাছাকাছি হতে পারে, কারণ তাদের Semantic Relationship আছে।
+
+Apple-এর Vector আলাদা হতে পারে।
+
+#### BoW vs TF-IDF vs Embeddings
+
+| বিষয় | BoW | TF-IDF | Embeddings |
+| --- | --- | --- | --- |
+| Numerical Vector | হ্যাঁ | হ্যাঁ | হ্যাঁ |
+| Word Frequency | হ্যাঁ | হ্যাঁ | সাধারণত সরাসরি নয় |
+| Semantic Relationship | না | না | হ্যাঁ |
+| Context বোঝা | না | না | Model অনুযায়ী সম্ভব |
+
+#### একটি গুরুত্বপূর্ণ পার্থক্য
+
+**Traditional Word Embeddings:**
+
+Word2Vec, GloVe-এর মতো Model সাধারণত একটি Word-এর জন্য একটি নির্দিষ্ট Vector তৈরি করে।
+
+**Contextual Embeddings:**
+
+Transformer-based Model একই Word-এর আশপাশের Context অনুযায়ী ভিন্ন Vector তৈরি করতে পারে।
+
+উদাহরণ:
+
+- "I deposited money at the bank."
+- "I sat beside the river bank."
+
+এখানে `bank` শব্দটি দুই জায়গায় ভিন্ন অর্থে ব্যবহৃত হয়েছে।
+
+Contextual Embeddings এই পার্থক্য ধরতে পারে।
+
+#### Semantic Similarity
+
+দুটি Vector কতটা কাছাকাছি বা তাদের অর্থ কতটা সম্পর্কিত, তা পরিমাপ করার একটি জনপ্রিয় পদ্ধতি হলো Cosine Similarity।
+
+\[
+Similarity(A,B)=
+\frac{A\cdot B}{||A||\,||B||}
+\]
+
+সাধারণত এর ফল -1 থেকে +1-এর মধ্যে থাকে।
+
+- +1 → একই দিকে
+- 0 → Orthogonal
+- -1 → বিপরীত দিকে
+
+বাস্তব Embedding Search-এ কোন Score Interpretation প্রযোজ্য, তা Model এবং Vector Database-এর configuration-এর ওপর নির্ভর করে।
+
+### Knowledge Check - Question 6
+
+ধরো, একটি Customer লিখল:
+
+`"I want to purchase a vehicle."`
+
+কিন্তু Database-এ Document-এ লেখা আছে:
+
+`"How to buy a car."`
+
+Keyword Matching-এর তুলনায় Embeddings কেন এখানে বেশি কার্যকর হতে পারে?
+
+**A.** কারণ Embeddings সব Word-কে Alphabetically Sort করে।
+
+**B.** কারণ Embeddings Semantic Meaning ও সম্পর্কিত শব্দের ধারণা ধরতে পারে।
+
+**C.** কারণ Embeddings সব Text মুছে দেয়।
+
+**D.** কারণ Embeddings শুধু Word Count করে।
+
+তোমার উত্তর কী?
+
+সঠিক উত্তর!
+🎉
+
+তোমার উত্তর: **B. কারণ Embeddings Semantic Meaning ও সম্পর্কিত শব্দের ধারণা ধরতে পারে।**
+
+একদম ঠিক!
+
+এখানে:
+
+- `purchase` ≈ `buy`
+- `vehicle` ≈ `car`
+
+Keyword Matching করলে দুটি বাক্যের মধ্যে exact match কম পাওয়া যাবে।
+
+কিন্তু Embeddings ব্যবহার করলে অর্থের মিল খুঁজে পাওয়া সম্ভব।
+
+### 1. Semantic Search কীভাবে কাজ করে?
+
+ধরো, একটি Enterprise Banking Document Search System তৈরি করছো।
+
+Customer Search করল:
+
+```text
+How can I block my debit card?
+```
+
+কিন্তু Document-এ লেখা আছে:
+
+```text
+Procedure for disabling a lost payment card.
+```
+
+দুটি বাক্যের শব্দ আলাদা, কিন্তু অর্থ কাছাকাছি।
+
+**Customer Query**
+
+```text
+How can I block my debit card?
+```
+
+**Embedding Model**
+
+**Query Vector**
+
+```text
+[0.21, 0.83, 0.45, ...]
+```
+
+**Vector Similarity Search**
+
+**Matched Document**
+
+```text
+Procedure for disabling a lost payment card.
+```
+
+এটাই Semantic Search-এর মূল ধারণা।
+
+### 2. C#/.NET Architecture
+
+আমাদের ভবিষ্যৎ AI Application-এ এই Flow ব্যবহার হতে পারে:
+
+```text
+ASP.NET Core API
+       |
+       v
+Search Service
+       |
+       v
+Embedding Model
+       |
+       v
+Query Vector
+       |
+       v
+Vector Database
+       |
+       v
+Similar Documents
+```
+
+এখানে PostgreSQL + pgvector অথবা অন্য Vector Database ব্যবহার করা যেতে পারে।
+
+একটি গুরুত্বপূর্ণ বিষয়: Embedding Model শুধু Vector তৈরি করে। Similarity Search করার জন্য Vector Database বা উপযুক্ত Search Engine প্রয়োজন।
+
+### Lesson 06 - Topic 11: C#/.NET দিয়ে NLP
+
+এবার দেখি .NET Application-এ NLP কীভাবে ব্যবহার করা যায়।
+
+তিনটি গুরুত্বপূর্ণ Approach:
+
+| Approach | ব্যবহার |
+| --- | --- |
+| Custom C# Processing | Basic normalization, filtering |
+| ML.NET | Traditional ML/NLP workflows |
+| External AI/Embedding API | Modern embeddings, language understanding |
+
+উদাহরণ হিসেবে ASP.NET Core-এ একটি abstraction:
+
+```csharp
+public interface IEmbeddingService
+{
+    Task<float[]> GenerateAsync(
+        string text,
+        CancellationToken cancellationToken);
+}
+```
+
+Implementation-এর দায়িত্ব হবে Embedding Provider থেকে Vector সংগ্রহ করা।
+
+তারপর:
+
+```csharp
+var vector = await embeddingService.GenerateAsync(
+    "How can I block my debit card?",
+    cancellationToken);
+```
+
+এখানে `vector` হলো Text-এর Numerical Representation।
+
+এটি পরে Vector Database-এ Search-এর কাজে ব্যবহার করা যাবে।
+
+**Engineering Judgment:**
+
+- শুধু Text cleanup প্রয়োজন → C# যথেষ্ট।
+- Traditional Classification প্রয়োজন → ML.NET বিবেচনা করো।
+- Semantic Search প্রয়োজন → Embedding Model + Vector Search।
+- RAG প্রয়োজন → Embeddings + Retrieval + LLM।
+
+সবকিছুর জন্য LLM ব্যবহার করা প্রয়োজন নেই।
+
+### Lesson 06 - Final Assessment
+
+এখন একটি গুরুত্বপূর্ণ Architecture Question।
+
+ধরো, তুমি একটি Enterprise Knowledge Base তৈরি করছো।
+
+Customer প্রশ্ন করবে নিজের ভাষায়। System-কে অর্থের ভিত্তিতে সবচেয়ে Relevant Document খুঁজে বের করতে হবে।
+
+কোন Architecture সবচেয়ে উপযুক্ত?
+
+**A.** শুধু SQL `LIKE '%keyword%'` Search।
+
+**B.** Embedding Model + Vector Database + Similarity Search।
+
+**C.** শুধু Text Preprocessing।
+
+**D.** শুধু Bag of Words।
+
+তোমার উত্তর কী?
+
+## 1.23 Chapter 01 - Lesson 07: Understanding Generative AI (GenAI)
+
+**Chapter 01 — Final Lesson**
+
+আজ আমরা Generative AI-এর মূল ধারণা, Architecture এবং বাস্তব Application Engineering শিখব।
+
+এই Lesson-টি বিশেষ গুরুত্বপূর্ণ, কারণ পরবর্তী Chapter থেকে আমরা LLM ও GenAI Engineering আরও গভীরভাবে শিখব।
+
+### 1. Generative AI কী?
+
+**Generative AI (GenAI)** হলো Artificial Intelligence-এর এমন একটি ক্ষেত্র, যেখানে Model শেখা Patterns ব্যবহার করে নতুন Content তৈরি করতে পারে।
+
+এই Content হতে পারে:
+
+- Text
+- Image
+- Audio
+- Video
+- Computer Code
+- 3D Objects
+
+উদাহরণ:
+
+তুমি ChatGPT-কে বললে:
+
+`Write a C# method to calculate compound interest.`
+
+ChatGPT নতুন C# Code তৈরি করে দিল।
+
+এটি Generative AI-এর একটি উদাহরণ।
+
+**উদাহরণের ধরন:**
+
+- Text এবং code generation
+- Image generation
+- Writing assistance
+- Music and audio generation
+
+### 2. Traditional AI vs Generative AI
+
+এখানে একটি গুরুত্বপূর্ণ পার্থক্য বুঝতে হবে।
+
+**Traditional / Discriminative AI** সাধারণত Input বিশ্লেষণ করে কোনো Category বা Prediction দেয়।
+
+**Generative AI** শেখা Patterns ব্যবহার করে নতুন Content তৈরি করে।
+
+ধরো, একটি Banking Application:
+
+| Problem | AI Approach | Output |
+| --- | --- | --- |
+| Transaction Fraud Detection | Discriminative ML | Fraud / Legitimate |
+| Customer Sentiment | Discriminative ML | Positive / Negative |
+| Customer Email Generation | Generative AI | নতুন Email |
+| Banking Policy Summary | Generative AI | Text Summary |
+| SQL Query Generation | Generative AI | SQL Code |
+
+#### Visual Comparison
+
+**Discriminative AI**
+
+```text
+Transaction Data
+       ↓
+ML Model
+       ↓
+Fraud / Legitimate
+```
+
+**Generative AI**
+
+```text
+User Prompt
+       ↓
+Generative Model
+       ↓
+New Content
+```
+
+**মনে রাখবে:** এটি একটি সাধারণ পার্থক্য। আধুনিক Model একই সঙ্গে classification ও generation-এর কাজ করতে পারে।
+
+### 3. Generative AI কীভাবে Content তৈরি করে?
+
+এটি বোঝার জন্য আগের Lesson 03-এর বিষয়গুলো মনে করো।
+
+আমরা শিখেছিলাম:
+
+- Tokenization
+- Model Parameters
+- Next-token Prediction
+- Temperature
+- Top-P
+- Autoregressive Generation
+
+Text Generation-এর ক্ষেত্রে একটি LLM সাধারণত এভাবে কাজ করে:
+
+ধরো, Prompt:
+
+`The capital of Germany is`
+
+Model পরবর্তী Token-এর সম্ভাবনা হিসাব করে।
+
+সম্ভাব্য পরবর্তী Token:
+
+| Token | Probability |
+| --- | --- |
+| Berlin | 95% |
+| Munich | 2% |
+| Hamburg | 1% |
+| Others | 2% |
+
+Model Sampling Strategy ব্যবহার করে একটি Token নির্বাচন করে।
+
+তারপর সেটিকে Context-এ যুক্ত করে পরবর্তী Token তৈরি করে।
+
+এভাবে ধাপে ধাপে সম্পূর্ণ উত্তর তৈরি হয়।
+
+**গুরুত্বপূর্ণ:** উপরের Probability শুধু ধারণা বোঝানোর জন্য। বাস্তব Model-এর probability distribution এবং token selection আরও জটিল।
+
+### 4. Generative AI-এর বিভিন্ন ধরন
+
+GenAI শুধু ChatGPT বা Text Generation নয়।
+
+#### Text Generation
+
+ChatGPT, Claude, Gemini-এর মতো LLM দিয়ে Text, Code ও Summary তৈরি।
+
+#### Image Generation
+
+Prompt থেকে নতুন Image তৈরি। যেমন Diffusion Models।
+
+#### Audio Generation
+
+Text-to-Speech, Music ও Sound Generation।
+
+#### Video Generation
+
+Text বা Image থেকে Video তৈরি।
+
+### 5. Foundation Models এবং Generative AI
+
+আগের Lesson-এ আমরা Foundation Model সম্পর্কে শিখেছি।
+
+Foundation Model হলো বড় ও বিস্তৃত Dataset-এ Pretrain করা Model, যা বিভিন্ন ধরনের downstream task-এ ব্যবহার করা যায়।
+
+উদাহরণ:
+
+- LLM → Text Generation ও Understanding
+- Image Foundation Model → Image Understanding বা Generation
+- Audio Foundation Model → Speech Understanding বা Generation
+- Multimodal Foundation Model → একাধিক ধরনের Input/Output নিয়ে কাজ
+
+এখানে মনে রাখবে:
+
+**সব Foundation Model Generative Model নয়, এবং সব Generative Model Foundation Model নয়।**
+
+### Knowledge Check — Question 1
+
+ধরো, একটি Banking Application তৈরি করা হচ্ছে।
+
+Application-এর দুটি Feature:
+
+1. Transaction Fraud কিনা শনাক্ত করা।
+2. Customer-এর জন্য Personalized Financial Summary তৈরি করা।
+
+কোন Approach সবচেয়ে যুক্তিযুক্ত?
+
+**A.** দুটি Feature-এই শুধু Generative AI ব্যবহার করা।
+
+**B.** Fraud Detection-এর জন্য Discriminative ML এবং Summary Generation-এর জন্য Generative AI ব্যবহার করা।
+
+**C.** দুটি Feature-এই শুধু SQL Query ব্যবহার করা।
+
+**D.** Fraud Detection-এর জন্য Image Generation Model ব্যবহার করা।
+
+তোমার উত্তর কী?
+
+#### Answer Guide
+
+**B.** Transaction fraud detection একটি classification/prediction problem, তাই Discriminative ML সাধারণত উপযুক্ত। Personalized financial summary তৈরি করা এক ধরনের text generation, তাই Generative AI ব্যবহার করা যুক্তিযুক্ত। তবে বাস্তব application-এ correctness, privacy এবং authorization সম্পর্কিত safeguards অবশ্যই প্রয়োজন।
+
 ## Chapter Summary
 
 AI Engineering model-generated behavior-কে reliable application behavior-তে রূপান্তর করে। একজন AI Engineer model parameter, training ও inference বোঝেন, token এবং context limits manage করেন, generation settings বুঝেন এবং application-level validation, security ও observability যুক্ত করেন।
