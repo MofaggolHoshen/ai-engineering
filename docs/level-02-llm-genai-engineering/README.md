@@ -24,3 +24,93 @@
 10. Glossary
 11. Practice Questions
 12. Current Learning Progress
+
+------------------------------------------------------------------------
+
+# 1. Level 2-এর লক্ষ্য ও roadmap
+
+Level 1-এ আমরা AI, Machine Learning, Deep Learning, NLP এবং Generative
+AI-এর foundation শিখেছি। Level 2-এ আমরা Large Language Model (LLM)-এর
+ভেতরের কাজ এবং LLM দিয়ে real-world software application তৈরির
+engineering concepts শিখব।
+
+Level 2 শেষে তোমার বোঝা উচিত:
+
+-   LLM কী এবং কীভাবে text generate করে।
+-   Tokenizer, Token ID, Embedding, Transformer, Attention, Logits-এর
+    কাজ।
+-   Transformer architecture কীভাবে sequence process করে।
+-   Token ও Context Window কীভাবে cost এবং latency-কে প্রভাবিত করে।
+-   Embedding দিয়ে Semantic Search এবং RAG কীভাবে কাজ করে।
+-   নির্ভরযোগ্য output পেতে Prompt কীভাবে design করতে হয়।
+-   Temperature, Top-P, Max Output Tokens কীভাবে generation নিয়ন্ত্রণ করে।
+-   .NET application-এ LLM নিরাপদভাবে integrate করার নিয়ম।
+
+  -----------------------------------------------------------------------
+  Chapter                 বিষয়                    মূল ধারণা
+  ----------------------- ----------------------- -----------------------
+  07                      Understanding LLMs      LLM, training, internal
+                                                  components
+
+  08                      Transformer             Attention, Q/K/V,
+                          Architecture            Multi-Head Attention,
+                                                  KV Cache
+
+  09                      Tokens & Context        Tokenization, context
+                          Windows                 capacity, token budget
+
+  10                      Embeddings              Vector, similarity,
+                                                  chunking, retrieval
+
+  11                      Prompt Engineering      Instruction, context,
+                                                  examples, structured
+                                                  output
+
+  12                      LLM Parameters          Temperature, Top-K,
+                                                  Top-P, penalties,
+                                                  stopping
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+# 2. Chapter 07 --- Understanding Large Language Models
+
+# Lesson 01 --- Introduction to LLMs
+
+## 2.1 Large Language Model (LLM) কী?
+
+LLM-এর পূর্ণরূপ **Large Language Model**। এটি Deep Learning-ভিত্তিক একটি AI
+model, যা বিপুল পরিমাণ text data থেকে language pattern, শব্দের সম্পর্ক,
+বাক্যের গঠন এবং context অনুযায়ী পরবর্তী token অনুমান করতে শেখে।
+
+সহজভাবে বোঝো:
+
+মানুষ অনেক বই, গল্প, কথোপকথন এবং বাক্য পড়ে ভাষার pattern শেখে। LLM-ও বিপুল
+text data থেকে pattern শেখে। তবে মানুষের মতো সচেতনতা বা বাস্তব অভিজ্ঞতা
+দিয়ে নয়; neural network-এর weights বা parameters-এর মধ্যে শেখা pattern
+সংরক্ষিত থাকে।
+
+উদাহরণ:
+
+``` text
+Input:
+The capital city of Germany is
+
+Possible continuation:
+Berlin.
+```
+
+আরেকটি উদাহরণ:
+
+``` text
+Prompt:
+Explain Dependency Injection in C# with a simple example.
+
+Possible response:
+Dependency Injection is a technique where a class receives
+its dependencies from outside instead of creating them itself.
+```
+
+LLM শুধু প্রশ্নের উত্তর দেয় না। এটি text summarize, translate, classify,
+extract, explain এবং code generate-ও করতে পারে।
+
