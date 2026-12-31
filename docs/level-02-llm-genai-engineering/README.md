@@ -203,3 +203,109 @@ Transformer
 Modern LLMs
 ```
 
+### Rule-Based NLP
+
+মানুষ নিয়ম লিখে দিত।
+
+``` text
+If message contains "refund"
+Then category = "Billing"
+```
+
+সমস্যা: user লিখল "I want my money back।" এখানে `refund` শব্দ নেই। Simple
+rule fail করতে পারে।
+
+### N-gram Model
+
+আগের কয়েকটি word দেখে পরের word-এর probability হিসাব করা হতো। দীর্ঘ
+context বুঝতে সীমাবদ্ধতা ছিল।
+
+### RNN
+
+RNN sequence-এর item একটির পর একটি process করে। আগের step-এর hidden
+state পরের step-এ যায়। Long sequence-এ আগের তথ্য ধরে রাখা কঠিন হতে পারে।
+
+### LSTM / GRU
+
+এগুলো RNN-এর উন্নত variant। Gate mechanism দিয়ে কোন তথ্য রাখা, বাদ দেওয়া বা
+update করা হবে তা নিয়ন্ত্রণ করতে পারে। তবে sequential processing-এর
+সীমাবদ্ধতা থাকে।
+
+### Transformer
+
+Transformer Attention mechanism ব্যবহার করে sequence-এর বিভিন্ন token-এর
+মধ্যে সম্পর্ক হিসাব করতে পারে। ২০১৭ সালের "Attention Is All You Need" paper
+Transformer architecture পরিচিত করে।
+
+## 2.5 LLM Architecture-এর তিনটি ধরন
+
+### A. Encoder-only
+
+উদাহরণ: BERT।
+
+Encoder input sequence পড়ে contextual representation তৈরি করে।
+Classification, Named Entity Recognition (NER), text understanding
+ইত্যাদিতে উপযোগী।
+
+``` text
+Input:
+"The payment was declined."
+
+Task:
+Classify support issue.
+
+Output:
+Payment Problem
+```
+
+### B. Decoder-only
+
+উদাহরণ: GPT family এবং Llama family-এর অনেক model।
+
+আগের token/context দেখে পরবর্তী token তৈরি করে। Chat, text generation এবং
+code generation-এ বহুল ব্যবহৃত।
+
+``` text
+Prompt -> Decoder -> Next Token -> Append to Context -> Next Token
+```
+
+### C. Encoder-decoder
+
+উদাহরণ: T5, BART।
+
+Encoder input process করে, Decoder সেই encoded information ব্যবহার করে
+output sequence তৈরি করে। Translation ও summarization-এর মতো task-এ
+ব্যবহৃত হতে পারে।
+
+``` text
+Input -> Encoder -> Encoded Representation -> Decoder -> Output
+```
+
+কোনো architecture শুধু একটি কাজই করতে পারে---এমন নয়। এগুলো typical design
+pattern।
+
+## 2.6 Pretraining, Instruction Tuning এবং Alignment
+
+### Pretraining
+
+এটি model-এর প্রাথমিক বড় training stage।
+
+-   বড় text dataset ব্যবহার হয়।
+-   Model language pattern শেখে।
+-   অনেক decoder-only model next-token prediction objective ব্যবহার করে।
+-   Training-এর সময় model weights update হয়।
+
+উদাহরণ:
+
+``` text
+Training text:
+ASP.NET Core is a framework for building web applications.
+
+Input:
+ASP.NET Core is a framework for building
+
+Expected next token:
+web
+```
+
+
