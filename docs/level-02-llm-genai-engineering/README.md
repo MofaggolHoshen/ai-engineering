@@ -308,4 +308,29 @@ Expected next token:
 web
 ```
 
+### Supervised Fine-Tuning (SFT) / Instruction Tuning
 
+Pretrained model সবসময় user instruction ভালোভাবে অনুসরণ করতে পারে না।
+Instruction tuning-এ instruction এবং তার উপযুক্ত response-এর উদাহরণ দিয়ে
+model-কে train করা হয়।
+
+``` text
+Instruction:
+Explain dependency injection in simple language.
+
+Expected response:
+Dependency Injection means providing a class with
+the objects it needs instead of creating them internally.
+```
+
+### Preference Optimization / Alignment
+
+একই প্রশ্নের একাধিক response-এর মধ্যে কোনটি বেশি helpful, safe বা
+preferred---এ ধরনের preference model-কে শেখানো হতে পারে।
+
+উদাহরণ:
+
+-   RLHF --- Reinforcement Learning from Human Feedback
+-   DPO --- Direct Preference Optimization
+
+সব model একই method ব্যবহার করে না।
